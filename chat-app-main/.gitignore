@@ -1,0 +1,8 @@
+node_modules/
+*.log
+dist/
+build/
+.env
+.DS_Store
+mixkit-correct-answer-tone-2870.wav
+Untitled design.png
