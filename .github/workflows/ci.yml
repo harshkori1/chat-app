@@ -29,3 +29,7 @@ jobs:
 
       - name: Check frontend syntax
         run: node --check chat-app-main/js/client.js
+        
+      - name: Run backend integration tests
+        working-directory: chat-app-main/nodeserver
+        run: node --test chat.test.js
