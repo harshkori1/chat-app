@@ -1,8 +1,13 @@
+const http = require("http");
 const { Server } = require("socket.io");
 
-const PORT = process.env.PORT || 8000;
+const PORT = Number(process.env.PORT) || 8000;
 
-const io = new Server(PORT, {
+const server = http.createServer((req, res) => {
+    res.end("Chat backend is running");
+});
+
+const io = new Server(server, {
     cors: {
         origin: "*"
     }
@@ -31,4 +36,6 @@ io.on("connection", (socket) => {
 
 });
 
-console.log("Server running on http://localhost:8000");
+server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+});
