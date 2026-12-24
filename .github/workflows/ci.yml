@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Install backend dependencies
         working-directory: chat-app-main/nodeserver
@@ -29,7 +29,7 @@ jobs:
 
       - name: Check frontend syntax
         run: node --check chat-app-main/js/client.js
-        
+
       - name: Run backend integration tests
         working-directory: chat-app-main/nodeserver
         run: node --test chat.test.js
@@ -44,3 +44,19 @@ jobs:
 
       - name: Run browser tests
         run: npx playwright test
+
+  deploy-backend:
+    needs: check-code
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy backend to Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --get \
+            --data-urlencode "ref=$GITHUB_SHA" \
+            "$RENDER_DEPLOY_HOOK"
