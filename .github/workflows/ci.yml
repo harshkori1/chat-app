@@ -1,0 +1,46 @@
+name: Chat App CI
+
+on:
+  push:
+    branches: [main, ci-setup]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-code:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies
+        working-directory: chat-app-main/nodeserver
+        run: npm ci
+
+      - name: Check backend syntax
+        run: node --check chat-app-main/nodeserver/index.js
+
+      - name: Check frontend syntax
+        run: node --check chat-app-main/js/client.js
+        
+      - name: Run backend integration tests
+        working-directory: chat-app-main/nodeserver
+        run: node --test chat.test.js
+      - name: Check bootstrap syntax
+        run: node --check chat-app-main/js/bootstrap.js
+
+      - name: Install frontend testing dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npx playwright test
