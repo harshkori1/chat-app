@@ -2,7 +2,7 @@ const socket = io(window.CHAT_SERVER_URL);
 const form = document.getElementById("send-container");
 const messageInput = document.getElementById("messageInp");
 const messageContainer = document.querySelector(".container");
-var audio = new Audio("mixkit-correct-answer-tone-2870.wav");
+const audio = new Audio("notification_o14egLP.mp3");
 
 const append = (message, position) => {
     const messageElement = document.createElement("div");
@@ -10,8 +10,9 @@ const append = (message, position) => {
     messageElement.innerText = message;
     messageContainer.append(messageElement);
     messageContainer.scrollTop = messageContainer.scrollHeight;
-    if (position == "left") {
-        audio.play();
+    if (position === "left") {
+    audio.currentTime = 0;
+    audio.play().catch(console.error);
     }
 };
 
