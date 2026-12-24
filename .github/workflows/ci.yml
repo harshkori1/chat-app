@@ -33,3 +33,14 @@ jobs:
       - name: Run backend integration tests
         working-directory: chat-app-main/nodeserver
         run: node --test chat.test.js
+      - name: Check bootstrap syntax
+        run: node --check chat-app-main/js/bootstrap.js
+
+      - name: Install frontend testing dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npx playwright test

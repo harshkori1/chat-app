@@ -1,4 +1,4 @@
-const socket = io("https://chat-app-backend-zf8y.onrender.com");
+const socket = io(window.CHAT_SERVER_URL);
 const form = document.getElementById("send-container");
 const messageInput = document.getElementById("messageInp");
 const messageContainer = document.querySelector(".container");
