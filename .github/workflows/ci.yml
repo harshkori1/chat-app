@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   check-code:
     runs-on: ubuntu-latest
@@ -20,9 +23,29 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Delete unnecessary temp files and leftover test artifacts
+        run: |
+          rm -rf ./playwright-report ./test-results ./blob-report ./coverage ./tmp ./temp
+          find . -name ".DS_Store" -delete
+          find . -name "*.log" -delete
+          find . -name "Thumbs.db" -delete
+
       - name: Install backend dependencies
         working-directory: chat-app-main/nodeserver
         run: npm ci
+
+      - name: Auto-clean unused code & format JS files
+        run: |
+          npx --yes eslint --no-eslintrc \
+            --env es2022,node,browser \
+            --parser-options ecmaVersion:latest \
+            --rule '{"no-unused-vars": "error", "no-extra-semi": "error"}' \
+            --fix chat-app-main/nodeserver/index.js chat-app-main/js/client.js chat-app-main/js/bootstrap.js || true
+
+      - name: Commit cleaned changes automatically
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: auto-remove unused code and temp files"
 
       - name: Check backend syntax
         run: node --check chat-app-main/nodeserver/index.js
@@ -30,11 +53,12 @@ jobs:
       - name: Check frontend syntax
         run: node --check chat-app-main/js/client.js
 
+      - name: Check bootstrap syntax
+        run: node --check chat-app-main/js/bootstrap.js
+
       - name: Run backend integration tests
         working-directory: chat-app-main/nodeserver
         run: node --test chat.test.js
-      - name: Check bootstrap syntax
-        run: node --check chat-app-main/js/bootstrap.js
 
       - name: Install frontend testing dependencies
         run: npm ci
@@ -44,6 +68,10 @@ jobs:
 
       - name: Run browser tests
         run: npx playwright test
+
+      - name: Clean Playwright artifacts after test run
+        if: always()
+        run: rm -rf ./playwright-report ./test-results ./blob-report
 
   deploy-backend:
     needs: check-code
@@ -60,6 +88,7 @@ jobs:
             --get \
             --data-urlencode "ref=$GITHUB_SHA" \
             "$RENDER_DEPLOY_HOOK"
+
   deploy-frontend:
     needs: check-code
     runs-on: ubuntu-latest
