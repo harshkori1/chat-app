@@ -49,3 +49,24 @@ test("Two users can exchange messages", async ({ browser }) => {
     }
 
 });
+
+test("Dark mode works", async ({ page }) => {
+    page.on("dialog", dialog => dialog.accept("Harsh"));
+
+    await page.goto("/");
+
+    await page.locator("#themeBtn").click();
+
+    await expect(page.locator("html"))
+        .toHaveAttribute("data-theme", "dark");
+
+    await page.reload();
+
+    await expect(page.locator("html"))
+        .toHaveAttribute("data-theme", "dark");
+
+    await page.locator("#themeBtn").click();
+
+    await expect(page.locator("html"))
+        .toHaveAttribute("data-theme", "light");
+});

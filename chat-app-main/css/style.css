@@ -164,3 +164,32 @@ nav {
     outline: 3px solid var(--ink);
     outline-offset: 3px;
 }
+
+nav {
+    display: flex;
+    align-items: center;
+}
+
+#themeBtn {
+    margin-left: auto;
+    padding: 10px 15px;
+    cursor: pointer;
+    background: var(--yellow);
+    color: #111111;
+    border: var(--border);
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+[data-theme="dark"] {
+    --paper: #141414;
+    --ink: #eeeeee;
+    --white: #242424;
+}
+
+[data-theme="dark"] .logo,
+[data-theme="dark"] .left,
+[data-theme="dark"] .right,
+[data-theme="dark"] #tn {
+    color: #111111;
+}
